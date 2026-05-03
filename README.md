@@ -98,6 +98,16 @@ sha = "cdc07ac78467a233fd62c493de29a17e0cf2b2b6"
 - not a luarocks shim. plugins that publish through luarocks are still installed via your existing pipeline.
 - not yet a binary release. `cargo install pluvgo` for now; a github releases pipeline is coming.
 
+## related crates
+
+other small rust pieces shipped alongside this one:
+
+- [`bashward`](https://github.com/f4rkh4d/bashward) checkpoint and rewind for bash side-effects in claude code
+- [`skill-scan`](https://github.com/f4rkh4d/skill-scan) local prompt-injection scanner for claude skills, MCP, AGENTS.md
+- [`mlkem-rs`](https://github.com/f4rkh4d/mlkem-rs) FIPS 203 ML-KEM (post-quantum kem) in pure rust
+- [`mlkem-tls`](https://github.com/f4rkh4d/mlkem-tls) X25519MLKEM768/1024 hybrid kem per draft-ietf-tls-ecdhe-mlkem
+- [`skl`](https://github.com/f4rkh4d/skl) package manager for AI agent skills
+
 ## license
 
 dual-licensed under MIT or Apache-2.0, at your option.
