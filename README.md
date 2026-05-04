@@ -21,11 +21,19 @@ the rust binary owns clone, lockfile, parallelism. neovim only loads a tiny gene
 
 ## install
 
+precompiled binary, no rust toolchain required:
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/f4rkh4d/pluvgo/releases/latest/download/pluvgo-installer.sh | sh
+```
+
+or via cargo, if you already have the toolchain:
+
 ```sh
 cargo install pluvgo
 ```
 
-a precompiled binary is on the github releases page once the next tag lands.
+binaries ship for `aarch64-apple-darwin`, `x86_64-apple-darwin`, `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-gnu`, and `x86_64-pc-windows-msvc`. windows users get a separate `pluvgo-installer.ps1`.
 
 ## use
 
