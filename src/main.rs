@@ -53,6 +53,10 @@ enum Cmd {
     Doctor,
     /// emit the lua shim that adds plugins to runtimepath
     Shim,
+    /// verify every on-disk plugin matches the sha pinned in the lockfile.
+    /// useful in CI to assert a build is reproducible without touching the
+    /// network. exits 1 on the first mismatch.
+    Check,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
@@ -610,8 +614,59 @@ fn main() -> Result<()> {
         Cmd::List => cmd_list(&spec, &lock_path)?,
         Cmd::Lock => cmd_lock(&spec, &install_root, &lock_path)?,
         Cmd::Shim => cmd_shim(&spec, &install_root, &shim_path)?,
+        Cmd::Check => cmd_check(&spec, &install_root, &lock_path)?,
         Cmd::Init | Cmd::Doctor => unreachable!(),
     }
 
     Ok(())
+}
+
+fn cmd_check(spec: &Spec, install_root: &Path, lock_path: &Path) -> Result<()> {
+    let lock = read_lock(lock_path)?;
+    if lock.plugins.is_empty() {
+        eprintln!(
+            "no lockfile at {}. run `pluvgo install` first.",
+            lock_path.display()
+        );
+        std::process::exit(2);
+    }
+    let mut mismatches = 0usize;
+    let mut checked = 0usize;
+    for p in &spec.plugin {
+        let dirname = plugin_dirname(p)?;
+        let dest = install_root.join(&dirname);
+        if !dest.exists() {
+            eprintln!("  missing  {dirname}  (not installed)");
+            mismatches += 1;
+            continue;
+        }
+        let sha_disk = run_git(&["rev-parse", "HEAD"], Some(&dest))?;
+        match lock.plugins.get(&dirname) {
+            Some(entry) if entry.sha == sha_disk => {
+                checked += 1;
+            }
+            Some(entry) => {
+                eprintln!(
+                    "  drift    {dirname}  lock={}  disk={}",
+                    &entry.sha[..7],
+                    &sha_disk[..7]
+                );
+                mismatches += 1;
+            }
+            None => {
+                eprintln!("  unknown  {dirname}  (in spec, not in lock)");
+                mismatches += 1;
+            }
+        }
+    }
+    if mismatches == 0 {
+        println!("ok  {} plugin(s) match the lockfile", checked);
+        Ok(())
+    } else {
+        eprintln!(
+            "{mismatches} mismatch(es) of {} checked",
+            checked + mismatches
+        );
+        std::process::exit(1);
+    }
 }
