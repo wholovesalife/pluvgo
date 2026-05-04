@@ -1,6 +1,6 @@
 [package]
 name = "pluvgo"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.74"
 description = "fast neovim plugin manager. single rust binary, declarative pluvgo.toml, deterministic lockfile, parallel git, lua runtime shim. lazy.nvim-compatible spec on output"
